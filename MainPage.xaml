@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Shaunebu.MAUI.StateManager.Client.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:Shaunebu.MAUI.StateManager.Client.Converters"
+    xmlns:sm="clr-namespace:Shaunebu.MAUI.StateManager.Controls;assembly=Shaunebu.MAUI.StateManager"
+    Title="StateManager Demo">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:ActionToCommandConverter x:Key="ActionToCommandConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+        <!--  HEADER SECTION  -->
+        <Border
+            Grid.Row="0"
+            Padding="15"
+            BackgroundColor="#512BD4">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Grid.Column="0">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="20"
+                        Text="StateManager Demo"
+                        TextColor="White" />
+                    <Label
+                        FontSize="12"
+                        Opacity="0.8"
+                        Text="{Binding HeaderState.CurrentState.Data, StringFormat='{0}'}"
+                        TextColor="White" />
+                </VerticalStackLayout>
+
+                <!--  Estado específico del Header  -->
+                <sm:StateContainer
+                    Grid.Column="1"
+                    CurrentState="{Binding HeaderState.CurrentState}"
+                    HorizontalOptions="End">
+                    <sm:StateContainer.SuccessContent>
+                        <Label
+                            FontSize="16"
+                            Text="✅"
+                            TextColor="White" />
+                    </sm:StateContainer.SuccessContent>
+                    <sm:StateContainer.Templates>
+                        <sm:StateDataTemplate StateType="Loading">
+                            <DataTemplate>
+                                <ActivityIndicator IsRunning="True" Color="White" />
+                            </DataTemplate>
+                        </sm:StateDataTemplate>
+                    </sm:StateContainer.Templates>
+                </sm:StateContainer>
+            </Grid>
+        </Border>
+
+        <!--  MAIN CONTENT SECTION  -->
+        <Grid Grid.Row="1">
+
+            <!--  Lista de usuarios  -->
+            <CollectionView
+                EmptyView="No hay usuarios para mostrar"
+                IsVisible="{Binding ListState.CurrentState.IsSuccess}"
+                ItemsSource="{Binding Users}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="15,10" ColumnDefinitions="Auto,*,Auto">
+                            <Label
+                                Grid.Column="0"
+                                FontSize="24"
+                                Text="{Binding Avatar}"
+                                VerticalOptions="Center" />
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="2"
+                                VerticalOptions="Center">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{Binding Name}" />
+                                <Label
+                                    FontSize="14"
+                                    Text="{Binding Email}"
+                                    TextColor="Gray" />
+                            </VerticalStackLayout>
+
+                            <Label
+                                Grid.Column="2"
+                                FontSize="16"
+                                Text="👀"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!--  Overlay para lista  -->
+            <sm:StateOverlayView State="{Binding ListState.CurrentState}" ZIndex="1000" />
+
+            <!--  Overlay global  -->
+            <sm:StateOverlayView
+                BackgroundColor="#CC000000"
+                State="{Binding StateManager.CurrentState}"
+                ZIndex="2000" />
+
+        </Grid>
+
+        <!--  ACTIONS SECTION  -->
+        <Border
+            Grid.Row="2"
+            Padding="10"
+            BackgroundColor="#F0F0F0">
+            <ScrollView HorizontalScrollBarVisibility="Never">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                    <Label
+                        Grid.Column="0"
+                        FontSize="11"
+                        Text="Lista:"
+                        TextColor="Gray"
+                        VerticalOptions="Center" />
+
+                    <Button
+                        Grid.Column="1"
+                        Padding="8,4"
+                        BackgroundColor="#512BD4"
+                        Command="{Binding AddUserCommand}"
+                        FontSize="10"
+                        Text="➕ Add"
+                        TextColor="White" />
+
+                    <Button
+                        Grid.Column="2"
+                        Padding="8,4"
+                        BackgroundColor="#2196F3"
+                        Command="{Binding SetListLoadingCommand}"
+                        FontSize="10"
+                        Text="⏳ Loading"
+                        TextColor="White" />
+
+                    <Button
+                        Grid.Column="3"
+                        Padding="8,4"
+                        BackgroundColor="#4CAF50"
+                        Command="{Binding SetListEmptyCommand}"
+                        FontSize="10"
+                        Text="📭 Empty"
+                        TextColor="White" />
+
+                    <Button
+                        Grid.Column="4"
+                        Padding="8,4"
+                        BackgroundColor="#F44336"
+                        Command="{Binding SetListErrorCommand}"
+                        FontSize="10"
+                        Text="❌ Error"
+                        TextColor="White" />
+
+                    <Button
+                        Grid.Column="5"
+                        Padding="8,4"
+                        BackgroundColor="#FF9800"
+                        Command="{Binding DemoListStatesCommand}"
+                        FontSize="10"
+                        Text="🎭 Demo"
+                        TextColor="White" />
+
+                    <!--  Estado de acciones  -->
+                    <sm:StateContainer
+                        Grid.Column="6"
+                        CurrentState="{Binding ActionsState.CurrentState}"
+                        HorizontalOptions="End">
+                        <sm:StateContainer.SuccessContent>
+                            <Label
+                                FontSize="12"
+                                Text="✅"
+                                TextColor="Green" />
+                        </sm:StateContainer.SuccessContent>
+                        <sm:StateContainer.Templates>
+                            <sm:StateDataTemplate StateType="Loading">
+                                <DataTemplate>
+                                    <ActivityIndicator
+                                        IsRunning="True"
+                                        Scale="0.5"
+                                        Color="#512BD4" />
+                                </DataTemplate>
+                            </sm:StateDataTemplate>
+                            <sm:StateDataTemplate StateType="Custom">
+                                <DataTemplate>
+                                    <Button
+                                        Padding="6,2"
+                                        BackgroundColor="Orange"
+                                        Command="{Binding RetryAction, Converter={x:StaticResource ActionToCommandConverter}}"
+                                        FontSize="9"
+                                        Text="Retry"
+                                        TextColor="White" />
+                                </DataTemplate>
+                            </sm:StateDataTemplate>
+                        </sm:StateContainer.Templates>
+                    </sm:StateContainer>
+                </Grid>
+            </ScrollView>
+        </Border>
+
+        <!--  FOOTER SECTION  -->
+        <Border
+            Grid.Row="3"
+            Padding="10"
+            BackgroundColor="#512BD4">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                <!--  Estado Global  -->
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label
+                        FontSize="10"
+                        Opacity="0.7"
+                        Text="Global:"
+                        TextColor="White" />
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        Text="{Binding StateManager.CurrentState.CurrentState}"
+                        TextColor="White" />
+                    <Label
+                        FontSize="9"
+                        Opacity="0.8"
+                        Text="{Binding StateManager.CurrentState.Message}"
+                        TextColor="White" />
+                </VerticalStackLayout>
+
+                <!--  Estado Lista  -->
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label
+                        FontSize="10"
+                        Opacity="0.7"
+                        Text="Lista:"
+                        TextColor="White" />
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        Text="{Binding ListState.CurrentState.CurrentState}"
+                        TextColor="White" />
+                    <Label
+                        FontSize="9"
+                        Opacity="0.8"
+                        Text="{Binding ListState.CurrentState.Message}"
+                        TextColor="White" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+    </Grid>
+
+</ContentPage>
